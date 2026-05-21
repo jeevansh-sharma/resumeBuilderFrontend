@@ -5,6 +5,34 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 
+const handleFiles = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (!files) {
+        return;
+    }
+    if(files?.length > 5){
+        alert("You can upload a maximum of 5 files.");
+        return;
+    }
+    const formData = new FormData();
+    for (let i = 0; i < files.length; i++) {
+        formData.append("resumes", files[i]);
+    }
+    try{
+       const response = await fetch("http://localhost:8000/api/resume/upload", {
+      method: "POST",
+      body: formData,
+    });
+    const data = await response.json();
+    console.log(data);
+
+    }
+    catch(error){
+        console.error("Error uploading files:", error); 
+    }
+
+}
+
 function Home() {
   return (
     <div className="min-h-screen bg-zinc-950 text-white">
@@ -34,6 +62,9 @@ function Home() {
               <Input
                 type="file"
                 className="bg-zinc-950 border-zinc-700 text-white file:text-white"
+                multiple
+                accept=".pdf"
+                onChange={handleFiles}
               />
             </div>
 
